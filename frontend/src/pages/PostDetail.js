@@ -17,7 +17,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ShareIcon from '@mui/icons-material/Share';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
-import axios from 'axios';
+import { getBlogPostById, initializeSampleData, resetSampleData } from '../utils/blogStorage';
 
 function PostDetail() {
   const { id } = useParams();
@@ -25,14 +25,16 @@ function PostDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Initialize sample data if localStorage is empty
+    initializeSampleData();
     fetchPost();
   }, [id]);
 
-  const fetchPost = async () => {
+  const fetchPost = () => {
     try {
       setLoading(true);
-      const response = await axios.get(`/api/posts/${id}`);
-      setPost(response.data);
+      const postData = getBlogPostById(id);
+      setPost(postData);
     } catch (error) {
       console.error('Error fetching post:', error);
     } finally {

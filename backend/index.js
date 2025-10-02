@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '../frontend/build')));
 
 // Enhanced blog data with more posts and variety
-const sampleBlogs = [
+let sampleBlogs = [
   {
     id: 1,
     title: "The Future of Technology: AI and Machine Learning",
@@ -216,6 +216,39 @@ app.get('/api/posts/:id', (req, res) => {
   post.views += 1;
   
   res.json(post);
+});
+
+// Create new blog post
+app.post('/api/posts', (req, res) => {
+  const { title, content, author, category, date, image, tags, views = 0, likes = 0, readTime } = req.body;
+
+  // Validate required fields
+  if (!title || !content || !author || !category) {
+    return res.status(400).json({ message: 'Title, content, author, and category are required' });
+  }
+
+  // Generate new ID
+  const newId = Math.max(...sampleBlogs.map(post => post.id)) + 1;
+
+  // Create new blog post
+  const newPost = {
+    id: newId,
+    title,
+    content,
+    author,
+    category,
+    date: date || new Date().toISOString().split('T')[0],
+    image: image || 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=800&h=400&fit=crop',
+    tags: Array.isArray(tags) ? tags : (tags ? tags.split(',').map(tag => tag.trim()) : []),
+    views: parseInt(views) || 0,
+    likes: parseInt(likes) || 0,
+    readTime: readTime || `${Math.ceil(content.split(' ').length / 200)} min read`
+  };
+
+  // Add to sampleBlogs array
+  sampleBlogs.unshift(newPost); // Add to beginning for latest posts
+
+  res.status(201).json(newPost);
 });
 
 // Get categories
